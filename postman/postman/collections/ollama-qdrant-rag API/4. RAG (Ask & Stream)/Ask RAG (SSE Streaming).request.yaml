@@ -1,0 +1,15 @@
+$kind: http-request
+description: "Streams Server-Sent Events: first 'event: sources', then incremental 'event: token' chunks from Ollama, ending with 'event: done'."
+url: "{{base_url}}/rag/ask/stream"
+method: POST
+headers:
+  Content-Type: application/json
+  Accept: text/event-stream
+body:
+  type: text
+  content: |-
+    {
+      "question": "Summarize the SEV-1 and SEV-2 incident rules.",
+      "top_k": 4
+    }
+order: 4000

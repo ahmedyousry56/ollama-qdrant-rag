@@ -1,0 +1,15 @@
+$kind: http-request
+description: Runs pure semantic similarity search in Qdrant without invoking the LLM, returning ranked chunks and cosine scores.
+url: "{{base_url}}/rag/search"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: text
+  content: |-
+    {
+      "query": "How much is the home office stipend?",
+      "top_k": 3,
+      "score_threshold": 0.35
+    }
+order: 1000

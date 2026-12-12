@@ -1,0 +1,16 @@
+$kind: http-request
+description: "Full RAG pipeline: embeds question -> retrieves Top-K chunks from Qdrant -> generates grounded answer with [Source N] citations using Ollama."
+url: "{{base_url}}/rag/ask"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: text
+  content: |-
+    {
+      "question": "How many days can engineers work remotely and what is the home-office stipend?",
+      "top_k": 5,
+      "score_threshold": 0.35,
+      "temperature": 0.2
+    }
+order: 1000

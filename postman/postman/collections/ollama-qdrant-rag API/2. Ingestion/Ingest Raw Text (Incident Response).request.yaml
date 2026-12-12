@@ -1,0 +1,19 @@
+$kind: http-request
+description: Ingests a second document under department=ops so you can test semantic ranking and metadata filtering.
+url: "{{base_url}}/rag/ingest"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: text
+  content: |-
+    {
+      "document_id": "ops-incidents-2026",
+      "source": "incident_playbook.md",
+      "text": "Incident Severity Tiers: SEV-1 (Critical) covers customer-facing outages or data loss and requires acknowledgment within 15 minutes with status page updates every 30 minutes. SEV-2 (High) covers major degradation affecting over 10% of users with a 1-hour acknowledgment SLA. Every SEV-1 and SEV-2 incident requires a blameless postmortem published within 48 hours of resolution, including root cause analysis, timeline, and tracked action items.",
+      "metadata": {
+        "department": "ops",
+        "year": 2026
+      }
+    }
+order: 2000

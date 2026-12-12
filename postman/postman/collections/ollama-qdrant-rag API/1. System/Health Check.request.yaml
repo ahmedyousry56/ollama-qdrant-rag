@@ -1,0 +1,5 @@
+$kind: http-request
+description: Checks connectivity to Qdrant and Ollama, lists installed Ollama models, and shows Qdrant collection stats.
+url: "{{base_url}}/health"
+method: GET
+order: 1000

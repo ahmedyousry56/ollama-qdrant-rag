@@ -1,0 +1,5 @@
+$kind: http-request
+description: Deletes all stored chunks matching {{document_id}} (auto-populated when you run 'Ingest Raw Text (HR Policy)').
+url: "{{base_url}}/rag/documents/{{document_id}}"
+method: DELETE
+order: 2000

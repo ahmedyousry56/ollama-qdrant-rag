@@ -1,0 +1,5 @@
+$kind: collection
+description: Complete Postman collection for testing every endpoint of ollama-qdrant-rag (FastAPI + Qdrant + Ollama + nomic-embed-text-v1.5-GGUF). Includes realistic request examples and auto-captured {{document_id}}.
+variables:
+  base_url: http://localhost:8000
+  document_id: hr-policy-2026

@@ -1,0 +1,18 @@
+$kind: http-request
+description: Filters Qdrant vectors by custom payload metadata (department=ops) before ranking by cosine similarity.
+url: "{{base_url}}/rag/search"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: text
+  content: |-
+    {
+      "query": "What is the acknowledgment time for a critical outage?",
+      "top_k": 3,
+      "score_threshold": 0.3,
+      "metadata_filter": {
+        "department": "ops"
+      }
+    }
+order: 2000

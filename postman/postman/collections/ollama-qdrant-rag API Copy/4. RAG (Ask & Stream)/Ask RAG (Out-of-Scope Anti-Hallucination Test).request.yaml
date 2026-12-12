@@ -1,0 +1,15 @@
+$kind: http-request
+description: Verifies that when no chunks meet the similarity threshold, the API returns a clean no-context response instead of hallucinating.
+url: "{{base_url}}/rag/ask"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: text
+  content: |-
+    {
+      "question": "What is the recipe for Egyptian koshary?",
+      "top_k": 3,
+      "score_threshold": 0.65
+    }
+order: 3000

@@ -1,0 +1,17 @@
+$kind: http-request
+description: Answers a question strictly using chunks belonging to metadata.department = ops.
+url: "{{base_url}}/rag/ask"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: text
+  content: |-
+    {
+      "question": "When must a postmortem be published after a SEV-1 incident?",
+      "top_k": 3,
+      "metadata_filter": {
+        "department": "ops"
+      }
+    }
+order: 2000

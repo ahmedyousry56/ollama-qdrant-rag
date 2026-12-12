@@ -1,0 +1,5 @@
+$kind: http-request
+description: Returns Qdrant collection status, stored points count, vector dimensions, and distance metric.
+url: "{{base_url}}/rag/collection"
+method: GET
+order: 1000

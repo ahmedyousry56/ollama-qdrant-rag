@@ -1,0 +1,5 @@
+$kind: http-request
+description: Drops and recreates the Qdrant collection so you can start with a clean slate.
+url: "{{base_url}}/rag/collection"
+method: DELETE
+order: 3000

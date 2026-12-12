@@ -1,0 +1,31 @@
+$kind: http-request
+description: Chunks raw text, generates nomic-embed-text-v1.5-GGUF embeddings via Ollama, and stores vectors + payload metadata in Qdrant. Automatically saves document_id to {{document_id}}.
+url: "{{base_url}}/rag/ingest"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: text
+  content: |-
+    {
+      "document_id": "hr-policy-2026",
+      "source": "hr_policy.md",
+      "text": "Remote Work Policy: Full-time engineering team members may work remotely up to 3 days per week without additional approval, or fully remote with VP of Engineering sign-off. Core collaboration hours are 10:00 AM to 3:00 PM UTC so teams across Cairo, London, and Berlin overlap for standups and architecture reviews. Each employee receives an annual home-office stipend of $1,200 USD for ergonomic chairs, external monitors, microphones, or high-speed internet upgrades.",
+      "metadata": {
+        "department": "hr",
+        "year": 2026
+      },
+      "chunk_size": 300,
+      "chunk_overlap": 60
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      if (pm.response.code === 201) {
+          const data = pm.response.json();
+          if (data.document_id) {
+              pm.collectionVariables.set('document_id', data.document_id);
+          }
+      }
+    language: text/javascript
+order: 1000

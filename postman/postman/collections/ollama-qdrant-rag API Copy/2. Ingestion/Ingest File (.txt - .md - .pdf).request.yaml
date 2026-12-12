@@ -1,0 +1,25 @@
+$kind: http-request
+name: Ingest File (.txt / .md / .pdf)
+description: Uploads a .txt, .md, or .pdf file, extracts text, chunks it, embeds it, and stores it in Qdrant. Re-select the local file path in Postman before sending.
+url: "{{base_url}}/rag/ingest/file"
+method: POST
+body:
+  type: formdata
+  content:
+    - type: file
+      key: file
+      src:
+        - data/sample_knowledge_base.md
+      description: Select a .txt, .md, or .pdf file from your machine (e.g. data/sample_knowledge_base.md)
+    - type: text
+      key: metadata_json
+      value: '{"department": "engineering", "uploaded_via": "postman"}'
+    - type: text
+      key: chunk_size
+      value: "500"
+      disabled: true
+    - type: text
+      key: chunk_overlap
+      value: "100"
+      disabled: true
+order: 3000
