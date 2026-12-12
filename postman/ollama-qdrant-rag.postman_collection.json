@@ -1,0 +1,416 @@
+{
+  "info": {
+    "_postman_id": "8c1b6d3a-4f12-4a91-9b3e-9a8d42d1c101",
+    "name": "ollama-qdrant-rag API",
+    "description": "Complete Postman collection for testing every endpoint of ollama-qdrant-rag (FastAPI + Qdrant + Ollama + nomic-embed-text-v1.5-GGUF). Includes realistic request examples and auto-captured {{document_id}}.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:8000",
+      "type": "string"
+    },
+    {
+      "key": "document_id",
+      "value": "hr-policy-2026",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "1. System",
+      "item": [
+        {
+          "name": "Health Check",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/health",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "health"
+              ]
+            },
+            "description": "Checks connectivity to Qdrant and Ollama, lists installed Ollama models, and shows Qdrant collection stats."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "2. Ingestion",
+      "item": [
+        {
+          "name": "Ingest Raw Text (HR Policy)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "    const data = pm.response.json();",
+                  "    if (data.document_id) {",
+                  "        pm.collectionVariables.set('document_id', data.document_id);",
+                  "    }",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"document_id\": \"hr-policy-2026\",\n  \"source\": \"hr_policy.md\",\n  \"text\": \"Remote Work Policy: Full-time engineering team members may work remotely up to 3 days per week without additional approval, or fully remote with VP of Engineering sign-off. Core collaboration hours are 10:00 AM to 3:00 PM UTC so teams across Cairo, London, and Berlin overlap for standups and architecture reviews. Each employee receives an annual home-office stipend of $1,200 USD for ergonomic chairs, external monitors, microphones, or high-speed internet upgrades.\",\n  \"metadata\": {\n    \"department\": \"hr\",\n    \"year\": 2026\n  },\n  \"chunk_size\": 300,\n  \"chunk_overlap\": 60\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/rag/ingest",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "rag",
+                "ingest"
+              ]
+            },
+            "description": "Chunks raw text, generates nomic-embed-text-v1.5-GGUF embeddings via Ollama, and stores vectors + payload metadata in Qdrant. Automatically saves document_id to {{document_id}}."
+          },
+          "response": []
+        },
+        {
+          "name": "Ingest Raw Text (Incident Response)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"document_id\": \"ops-incidents-2026\",\n  \"source\": \"incident_playbook.md\",\n  \"text\": \"Incident Severity Tiers: SEV-1 (Critical) covers customer-facing outages or data loss and requires acknowledgment within 15 minutes with status page updates every 30 minutes. SEV-2 (High) covers major degradation affecting over 10% of users with a 1-hour acknowledgment SLA. Every SEV-1 and SEV-2 incident requires a blameless postmortem published within 48 hours of resolution, including root cause analysis, timeline, and tracked action items.\",\n  \"metadata\": {\n    \"department\": \"ops\",\n    \"year\": 2026\n  }\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/rag/ingest",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "rag",
+                "ingest"
+              ]
+            },
+            "description": "Ingests a second document under department=ops so you can test semantic ranking and metadata filtering."
+          },
+          "response": []
+        },
+        {
+          "name": "Ingest File (.txt / .md / .pdf)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": "data/sample_knowledge_base.md",
+                  "description": "Select a .txt, .md, or .pdf file from your machine (e.g. data/sample_knowledge_base.md)"
+                },
+                {
+                  "key": "metadata_json",
+                  "value": "{\"department\": \"engineering\", \"uploaded_via\": \"postman\"}",
+                  "type": "text"
+                },
+                {
+                  "key": "chunk_size",
+                  "value": "500",
+                  "type": "text",
+                  "disabled": true
+                },
+                {
+                  "key": "chunk_overlap",
+                  "value": "100",
+                  "type": "text",
+                  "disabled": true
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{base_url}}/rag/ingest/file",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "rag",
+                "ingest",
+                "file"
+              ]
+            },
+            "description": "Uploads a .txt, .md, or .pdf file, extracts text, chunks it, embeds it, and stores it in Qdrant. Re-select the local file path in Postman before sending."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "3. Retrieval (Semantic Search)",
+      "item": [
+        {
+          "name": "Semantic Search (Top-K)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"query\": \"How much is the home office stipend?\",\n  \"top_k\": 3,\n  \"score_threshold\": 0.35\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/rag/search",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "rag",
+                "search"
+              ]
+            },
+            "description": "Runs pure semantic similarity search in Qdrant without invoking the LLM, returning ranked chunks and cosine scores."
+          },
+          "response": []
+        },
+        {
+          "name": "Semantic Search with Metadata Filter",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"query\": \"What is the acknowledgment time for a critical outage?\",\n  \"top_k\": 3,\n  \"score_threshold\": 0.3,\n  \"metadata_filter\": {\n    \"department\": \"ops\"\n  }\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/rag/search",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "rag",
+                "search"
+              ]
+            },
+            "description": "Filters Qdrant vectors by custom payload metadata (department=ops) before ranking by cosine similarity."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "4. RAG (Ask & Stream)",
+      "item": [
+        {
+          "name": "Ask RAG (Grounded Answer + Citations)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"question\": \"How many days can engineers work remotely and what is the home-office stipend?\",\n  \"top_k\": 5,\n  \"score_threshold\": 0.35,\n  \"temperature\": 0.2\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/rag/ask",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "rag",
+                "ask"
+              ]
+            },
+            "description": "Full RAG pipeline: embeds question -> retrieves Top-K chunks from Qdrant -> generates grounded answer with [Source N] citations using Ollama."
+          },
+          "response": []
+        },
+        {
+          "name": "Ask RAG (Filtered by Department)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"question\": \"When must a postmortem be published after a SEV-1 incident?\",\n  \"top_k\": 3,\n  \"metadata_filter\": {\n    \"department\": \"ops\"\n  }\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/rag/ask",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "rag",
+                "ask"
+              ]
+            },
+            "description": "Answers a question strictly using chunks belonging to metadata.department = ops."
+          },
+          "response": []
+        },
+        {
+          "name": "Ask RAG (Out-of-Scope Anti-Hallucination Test)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"question\": \"What is the recipe for Egyptian koshary?\",\n  \"top_k\": 3,\n  \"score_threshold\": 0.65\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/rag/ask",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "rag",
+                "ask"
+              ]
+            },
+            "description": "Verifies that when no chunks meet the similarity threshold, the API returns a clean no-context response instead of hallucinating."
+          },
+          "response": []
+        },
+        {
+          "name": "Ask RAG (SSE Streaming)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "text/event-stream"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"question\": \"Summarize the SEV-1 and SEV-2 incident rules.\",\n  \"top_k\": 4\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/rag/ask/stream",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "rag",
+                "ask",
+                "stream"
+              ]
+            },
+            "description": "Streams Server-Sent Events: first 'event: sources', then incremental 'event: token' chunks from Ollama, ending with 'event: done'."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "5. Vector DB Management",
+      "item": [
+        {
+          "name": "Get Collection Stats",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/rag/collection",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "rag",
+                "collection"
+              ]
+            },
+            "description": "Returns Qdrant collection status, stored points count, vector dimensions, and distance metric."
+          },
+          "response": []
+        },
+        {
+          "name": "Delete Document by ID",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/rag/documents/{{document_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "rag",
+                "documents",
+                "{{document_id}}"
+              ]
+            },
+            "description": "Deletes all stored chunks matching {{document_id}} (auto-populated when you run 'Ingest Raw Text (HR Policy)')."
+          },
+          "response": []
+        },
+        {
+          "name": "Reset Entire Collection",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/rag/collection",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "rag",
+                "collection"
+              ]
+            },
+            "description": "Drops and recreates the Qdrant collection so you can start with a clean slate."
+          },
+          "response": []
+        }
+      ]
+    }
+  ]
+}

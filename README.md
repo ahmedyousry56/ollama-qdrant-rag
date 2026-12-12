@@ -72,6 +72,8 @@ flowchart LR
 │       └── rag.py               # End-to-end RAG orchestrator
 ├── data/
 │   └── sample_knowledge_base.md # Sample document for quick testing
+├── postman/
+│   └── ollama-qdrant-rag.postman_collection.json # Importable Postman collection (all endpoints)
 ├── scripts/
 │   └── cli.py                   # Terminal CLI (ingest, search, ask, chat, stats, reset)
 ├── tests/
@@ -168,6 +170,10 @@ curl -X POST http://localhost:8000/rag/ask \
   -H "Content-Type: application/json" \
   -d '{"question": "What are the SEV-1 incident response rules?"}'
 ```
+
+### Postman Collection
+
+Import [`postman/ollama-qdrant-rag.postman_collection.json`](postman/ollama-qdrant-rag.postman_collection.json) into Postman to test every endpoint (`health`, raw text & file ingestion, semantic search, metadata filtering, RAG Q&A, SSE streaming, and collection management) with ready-to-use example payloads.
 
 ### CLI Usage
 

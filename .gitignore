@@ -18,7 +18,9 @@ htmlcov/
 .env
 qdrant_storage/
 
-# OS & IDEs
+# OS, IDEs & local tool sync
 .DS_Store
 .vscode/
 .idea/
+.postman/
+postman/postman/
